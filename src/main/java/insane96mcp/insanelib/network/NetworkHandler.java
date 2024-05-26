@@ -1,16 +1,28 @@
 package insane96mcp.insanelib.network;
 
-public class NetworkHandler {
-    /*private static final String PROTOCOL_VERSION = Integer.toString(1);
-    public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
-            .named(new ResourceLocation(InsaneLib.MOD_ID, "simple_channel"))
-            .clientAcceptedVersions(s -> true)
-            .serverAcceptedVersions(s -> true)
-            .networkProtocolVersion(() -> PROTOCOL_VERSION)
-            .simpleChannel();*/
+import insane96mcp.insanelib.network.payload.CreeperDataSync;
+import insane96mcp.insanelib.network.payload.JsonConfigSync;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-    public static void init() {
-        /*CHANNEL.registerMessage(1, MessageCreeperDataSync.class, MessageCreeperDataSync::encode, MessageCreeperDataSync::decode, MessageCreeperDataSync::handle);
-        CHANNEL.registerMessage(2, JsonConfigSyncMessage.class, JsonConfigSyncMessage::encode, JsonConfigSyncMessage::decode, JsonConfigSyncMessage::handle);*/
+@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
+public class NetworkHandler {
+    private static final String PROTOCOL_VERSION = Integer.toString(1);
+
+    @SubscribeEvent
+    public static void register(final RegisterPayloadHandlersEvent event) {
+        final PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        registrar.playToClient(
+                CreeperDataSync.TYPE,
+                CreeperDataSync.STREAM_CODEC,
+                ClientNetworkHandler::handleCreeperDataSync
+        );
+        registrar.playToClient(
+                JsonConfigSync.TYPE,
+                JsonConfigSync.STREAM_CODEC,
+                ClientNetworkHandler::handleJsonConfigSync
+        );
     }
 }

@@ -1,0 +1,3 @@
+{
+    "insanelib.networking.failed": "InsaneLib has failed to handle a network message: %s"
+}

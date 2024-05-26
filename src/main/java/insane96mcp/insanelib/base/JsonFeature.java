@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
 import insane96mcp.insanelib.data.IdTagMatcher;
 import insane96mcp.insanelib.data.JsonFeatureDataReloadListener;
-import insane96mcp.insanelib.network.JsonConfigSyncMessage;
+import insane96mcp.insanelib.network.payload.JsonConfigSync;
 import insane96mcp.insanelib.util.LogHelper;
 import insane96mcp.insanelib.util.TagUtils;
 import net.minecraft.core.Holder;
@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.apache.commons.io.FilenameUtils;
 
 import javax.annotation.Nullable;
@@ -288,12 +289,11 @@ public abstract class JsonFeature extends Feature {
 
             Gson gson = new GsonBuilder().create();
 
-            if (event.getPlayer() == null) {
-                event.getPlayerList().getPlayers().forEach(player -> JsonConfigSyncMessage.sync(this.syncType, gson.toJson(this.list, this.listType), player));
-            }
-            else {
-                JsonConfigSyncMessage.sync(this.syncType, gson.toJson(this.list, this.listType), event.getPlayer());
-            }
+            JsonConfigSync payload = new JsonConfigSync(this.syncType, gson.toJson(this.list, this.listType));
+            if (event.getPlayer() == null)
+                PacketDistributor.sendToAllPlayers(payload);
+            else
+                PacketDistributor.sendToPlayer(event.getPlayer(), payload);
         }
     }
 

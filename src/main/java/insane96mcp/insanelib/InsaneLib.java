@@ -1,7 +1,6 @@
 package insane96mcp.insanelib;
 
 import insane96mcp.insanelib.data.JsonFeatureDataReloadListener;
-import insane96mcp.insanelib.network.NetworkHandler;
 import insane96mcp.insanelib.setup.ClientSetup;
 import insane96mcp.insanelib.setup.Config;
 import insane96mcp.insanelib.setup.ILRegistries;
@@ -13,7 +12,6 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import org.apache.logging.log4j.LogManager;
@@ -35,13 +33,8 @@ public class InsaneLib
         container.registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC);
         modBus.addListener(ClientSetup::init);
         modBus.addListener(InsaneLib::clientSetup);
-        modBus.addListener(this::preInit);
         NeoForge.EVENT_BUS.register(this);
         ILRegistries.ENTITIES.register(modBus);
-    }
-
-    public void preInit(FMLCommonSetupEvent event) {
-        NetworkHandler.init();
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
