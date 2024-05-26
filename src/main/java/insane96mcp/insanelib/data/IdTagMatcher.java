@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-//Maybe finally use generics thanks to Holders
+//TODO Maybe finally use generics thanks to Holders
 @JsonAdapter(IdTagMatcher.Serializer.class)
 public class IdTagMatcher implements StringRepresentable {
     public Type type;
