@@ -1,11 +1,8 @@
 package insane96mcp.insanelib.network;
 
-import insane96mcp.insanelib.base.JsonFeature;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-
-import java.util.function.Supplier;
 
 public class JsonConfigSyncMessage {
     ResourceLocation jsonConfigSync;
@@ -33,7 +30,7 @@ public class JsonConfigSyncMessage {
         return new JsonConfigSyncMessage(jsonConfigSync, json);
     }
 
-    public static void handle(final JsonConfigSyncMessage message, Supplier<NetworkEvent.Context> ctx) {
+    /*public static void handle(final JsonConfigSyncMessage message, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             JsonFeature.SyncType syncType1 = JsonFeature.getSyncType(message.jsonConfigSync);
             if (syncType1 == null)
@@ -41,10 +38,10 @@ public class JsonConfigSyncMessage {
             syncType1.onSync.accept(message.json);
         });
         ctx.get().setPacketHandled(true);
-    }
+    }*/
 
     public static void sync(ResourceLocation jsonConfigSync, String json, ServerPlayer player) {
         Object msg = new JsonConfigSyncMessage(jsonConfigSync, json);
-        NetworkHandler.CHANNEL.sendTo(msg, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
+        //NetworkHandler.CHANNEL.sendTo(msg, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
     }
 }

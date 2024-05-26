@@ -1,14 +1,6 @@
 package insane96mcp.insanelib.network;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
 
 public class MessageCreeperDataSync {
     int id;
@@ -31,7 +23,7 @@ public class MessageCreeperDataSync {
         return new MessageCreeperDataSync(buf.readInt(), buf.readShort(), buf.readByte());
     }
 
-    public static void handle(final MessageCreeperDataSync message, Supplier<NetworkEvent.Context> ctx) {
+    /*public static void handle(final MessageCreeperDataSync message, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> ClientNetworkHandler.handleCreeperDataSyncMessage(message.id, message.fuse, message.explosionRadius));
         ctx.get().setPacketHandled(true);
     }
@@ -44,5 +36,5 @@ public class MessageCreeperDataSync {
         for (Player player : creeper.level().players()) {
             NetworkHandler.CHANNEL.sendTo(msg, ((ServerPlayer) player).connection.connection, NetworkDirection.PLAY_TO_CLIENT);
         }
-    }
+    }*/
 }

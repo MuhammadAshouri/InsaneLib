@@ -38,7 +38,6 @@ public class InsaneLib
         modBus.addListener(this::preInit);
         NeoForge.EVENT_BUS.register(this);
         ILRegistries.ENTITIES.register(modBus);
-        ILRegistries.GLOBAL_LOOT_MODIFIERS.register(modBus);
     }
 
     public void preInit(FMLCommonSetupEvent event) {
@@ -51,7 +50,6 @@ public class InsaneLib
         event.addListener(JsonFeatureDataReloadListener.INSTANCE);
     }
 
-    @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         DecimalFormatSymbols DECIMAL_FORMAT_SYMBOLS = new DecimalFormatSymbols(Minecraft.getInstance().getLocale());
         ONE_DECIMAL_FORMATTER = new DecimalFormat("#.#", DECIMAL_FORMAT_SYMBOLS);
