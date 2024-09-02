@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 public record CreeperDataSync(int id, short fuse, byte explosionRadius) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<CreeperDataSync> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(InsaneLib.MOD_ID, "creeper_data_sync"));
+    public static final CustomPacketPayload.Type<CreeperDataSync> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(InsaneLib.MOD_ID, "creeper_data_sync"));
     public static final StreamCodec<ByteBuf, CreeperDataSync> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT,
             CreeperDataSync::id,

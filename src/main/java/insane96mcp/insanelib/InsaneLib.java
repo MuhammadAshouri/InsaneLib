@@ -29,8 +29,11 @@ public class InsaneLib
 
     public static DecimalFormat ONE_DECIMAL_FORMATTER;
 
+    public static IEventBus MOD_BUS;
+
     public InsaneLib(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC);
+        MOD_BUS = modBus;
         modBus.addListener(ClientSetup::init);
         modBus.addListener(InsaneLib::clientSetup);
         NeoForge.EVENT_BUS.register(this);

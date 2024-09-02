@@ -19,7 +19,7 @@ public record JsonConfigSync(ResourceLocation jsonConfigSync, String json, int j
         }
     };
 
-    public static final CustomPacketPayload.Type<JsonConfigSync> TYPE = new CustomPacketPayload.Type<>(new ResourceLocation(InsaneLib.MOD_ID, "json_config_sync"));
+    public static final CustomPacketPayload.Type<JsonConfigSync> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(InsaneLib.MOD_ID, "json_config_sync"));
     public static final StreamCodec<ByteBuf, JsonConfigSync> STREAM_CODEC = net.minecraft.network.codec.StreamCodec.composite(
             ResourceLocation.STREAM_CODEC,
             JsonConfigSync::jsonConfigSync,

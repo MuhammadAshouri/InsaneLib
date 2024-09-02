@@ -1,12 +1,12 @@
 package insane96mcp.insanelib.base;
 
+import insane96mcp.insanelib.InsaneLib;
 import insane96mcp.insanelib.base.config.LoadFeature;
 import insane96mcp.insanelib.util.LogHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
-import net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforgespi.language.ModFileScanData;
 import org.objectweb.asm.Type;
@@ -39,7 +39,7 @@ public class Module {
     private final Map<Class<? extends Feature>, Feature> features = new HashMap<>();
 
     Module(String modId, String moduleId, String name, ModConfig.Type modConfigType, ModConfigSpec.Builder configBuilder) {
-        this.id = new ResourceLocation(modId, moduleId);
+        this.id = ResourceLocation.tryBuild(modId, moduleId);
         this.name = name;
         this.enabled = true;
         this.canBeDisabled = true;
@@ -47,8 +47,8 @@ public class Module {
         this.modConfigType = modConfigType;
         this.configBuilder = configBuilder;
 
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::onConfigLoading);
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::onConfigReloading);
+        InsaneLib.MOD_BUS.addListener(this::onConfigLoading);
+        InsaneLib.MOD_BUS.addListener(this::onConfigReloading);
     }
 
     static final Object _lock = new Object();
@@ -185,7 +185,7 @@ public class Module {
                     try {
                         Map<String, Object> annotationDataMap = annotationData.annotationData();
                         String moduleString = (String) annotationDataMap.get("module");
-                        ResourceLocation moduleId = new ResourceLocation(moduleString);
+                        ResourceLocation moduleId = ResourceLocation.tryParse(moduleString);
                         Module module = Module.modules.get(moduleId);
                         if (!Module.modules.containsKey(moduleId)) {
                             LogHelper.warn("No module found with ID %s".formatted(moduleId));

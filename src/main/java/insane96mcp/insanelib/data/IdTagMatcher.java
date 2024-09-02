@@ -21,10 +21,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.fluids.FluidStack;
+import org.apache.commons.lang3.NotImplementedException;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -54,11 +56,11 @@ public class IdTagMatcher implements StringRepresentable {
     }
 
     public IdTagMatcher(Type type, String location, @Nullable String dimension) {
-        this(type, new ResourceLocation(location), dimension == null ? null : new ResourceLocation(dimension));
+        this(type, ResourceLocation.tryParse(location), dimension == null ? null : ResourceLocation.tryParse(dimension));
     }
 
     public IdTagMatcher(Type type, String location) {
-        this(type, new ResourceLocation(location), null);
+        this(type, ResourceLocation.tryParse(location), null);
     }
 
     public static IdTagMatcher newId(String location) {
@@ -243,18 +245,20 @@ public class IdTagMatcher implements StringRepresentable {
     }
 
     public boolean matchesEnchantment(Enchantment enchantment, @Nullable ResourceLocation dimensionId) {
-        if (this.type == Type.TAG) {
+        ItemStack stack = new ItemStack(Blocks.ACACIA_PLANKS);
+        stack.getAllEnchantments();
+        /*if (this.type == Type.TAG) {
             TagKey<Enchantment> tagKey = TagKey.create(Registries.ENCHANTMENT, this.location);
             if (!enchantment.builtInRegistryHolder().is(tagKey))
                 return false;
         }
         else {
             ResourceLocation id = BuiltInRegistries.ENCHANTMENT.getKey(enchantment);
-            //noinspection ConstantValue
             if (id == null || !id.equals(this.location))
                 return false;
         }
-        return this.matchesDimension(dimensionId);
+        return this.matchesDimension(dimensionId);*/
+        throw new NotImplementedException("matchesEnchantment not yet implemented");
     }
 
     public List<Block> getAllBlocks() {
@@ -397,41 +401,29 @@ public class IdTagMatcher implements StringRepresentable {
                 return new IdTagMatcher(s.startsWith("#") ? Type.TAG : Type.ID, s.replace("#", ""));
             }
 
+            String dimension = GsonHelper.getAsString(json.getAsJsonObject(), "dimension", "");
+            ResourceLocation dimensionRL = ResourceLocation.tryParse(dimension);
+            if (!dimension.isEmpty() && dimensionRL == null)
+                throw new JsonParseException("Invalid dimension for IdTagMatcher: %s".formatted(dimension));
+
             String id = GsonHelper.getAsString(json.getAsJsonObject(), "id", "");
             String tag = GsonHelper.getAsString(json.getAsJsonObject(), "tag", "");
-            String dimension = GsonHelper.getAsString(json.getAsJsonObject(), "dimension", "");
-
-            if (!id.isEmpty() && !ResourceLocation.isValidResourceLocation(id)) {
-                throw new JsonParseException("Invalid id for IdTagMatcher: %s".formatted(id));
-            }
-            if (!tag.isEmpty() && !ResourceLocation.isValidResourceLocation(id)) {
-                throw new JsonParseException("Invalid tag for IdTagMatcher: %s".formatted(tag));
-            }
-            if (!dimension.isEmpty() && !ResourceLocation.isValidResourceLocation(dimension)) {
-                throw new JsonParseException("Invalid dimension for IdTagMatcher: %s".formatted(dimension));
-            }
-
-            if (!id.isEmpty() && !tag.isEmpty()){
+            if (!id.isEmpty() && !tag.isEmpty())
                 throw new JsonParseException("Invalid IdTagMatcher containing both tag (%s) and id (%s)".formatted(tag, id));
-            }
-            else if (!id.isEmpty()) {
-                if (dimension.isEmpty()) {
-                    return new IdTagMatcher(Type.ID, id);
-                }
-                else {
-                    return new IdTagMatcher(Type.ID, id, dimension);
-                }
-            }
-            else if (!tag.isEmpty()){
-                if (dimension.isEmpty()) {
-                    return new IdTagMatcher(Type.TAG, tag);
-                }
-                else {
-                    return new IdTagMatcher(Type.TAG, tag, dimension);
-                }
+            else if (id.isEmpty() && tag.isEmpty())
+                throw new JsonParseException("Invalid IdTagMatcher containing both tag and id: %s".formatted(json.getAsString()));
+
+            if (!id.isEmpty()) {
+                ResourceLocation idRL = ResourceLocation.tryParse(id);
+                if (idRL == null)
+                    throw new JsonParseException("Invalid id for IdTagMatcher: %s".formatted(id));
+                return new IdTagMatcher(Type.ID, idRL, dimensionRL);
             }
             else {
-                throw new JsonParseException("Invalid IdTagMatcher missing either tag and id");
+                ResourceLocation tagRL = ResourceLocation.tryParse(tag);
+                if (tagRL == null)
+                    throw new JsonParseException("Invalid tag for IdTagMatcher: %s".formatted(tag));
+                return new IdTagMatcher(Type.TAG, tagRL, dimensionRL);
             }
         }
 

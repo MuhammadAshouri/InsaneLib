@@ -7,6 +7,7 @@ import insane96mcp.insanelib.base.Module;
 import insane96mcp.insanelib.base.config.Config;
 import insane96mcp.insanelib.base.config.LoadFeature;
 import insane96mcp.insanelib.util.MCUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -63,7 +64,7 @@ public class FixFeature extends Feature {
 
 		@SuppressWarnings("ConstantConditions") Set<AttributeModifier> modifiers = zombie.getAttribute(Attributes.MAX_HEALTH).getModifiers();
 		for (AttributeModifier attributeModifier : modifiers)
-			if (attributeModifier.name().equals("Leader zombie bonus"))
+			if (attributeModifier.is(ResourceLocation.parse("minecraft:leader_zombie_bonus")))
 				Objects.requireNonNull(zombie.getAttribute(Attributes.MAX_HEALTH)).removeModifier(attributeModifier.id());
 	}
 

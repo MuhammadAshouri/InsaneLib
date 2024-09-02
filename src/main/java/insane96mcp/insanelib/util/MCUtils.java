@@ -22,7 +22,6 @@ import org.apache.commons.lang3.math.NumberUtils;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class MCUtils {
 	/**
@@ -42,12 +41,12 @@ public class MCUtils {
 	 * Applies a modifier to the Living Entity. If the attribute is max_health also sets entity's health to his max health
 	 * @return true if the modifier was applied
 	 */
-	public static boolean applyModifier(LivingEntity entity, Holder<Attribute> attribute, UUID uuid, String name, double amount, AttributeModifier.Operation operation, boolean permanent) {
+	public static boolean applyModifier(LivingEntity entity, Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation operation, boolean permanent) {
 		AttributeInstance attributeInstance = entity.getAttribute(attribute);
 		if (attributeInstance != null) {
-			if (attributeInstance.getModifier(uuid) != null)
+			if (attributeInstance.getModifier(id) != null)
 				return false;
-			AttributeModifier modifier = new AttributeModifier(uuid, name, amount, operation);
+			AttributeModifier modifier = new AttributeModifier(id, amount, operation);
 			if (permanent)
 				attributeInstance.addPermanentModifier(modifier);
 			else
@@ -64,8 +63,8 @@ public class MCUtils {
 	 * Applies a permanent modifier to the Living Entity. If the attribute is max_health also sets entity's health to his max health
 	 * @return true if the modifier was applied
 	 */
-	public static boolean applyModifier(LivingEntity entity, Holder<Attribute> attribute, UUID uuid, String name, double amount, AttributeModifier.Operation operation) {
-		return applyModifier(entity, attribute, uuid, name, amount, operation, true);
+	public static boolean applyModifier(LivingEntity entity, Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation operation) {
+		return applyModifier(entity, attribute, id, amount, operation, true);
 	}
 
 	/**
